@@ -26,3 +26,5 @@ analyzer:
     missing_return: error
   exclude:
     - "lib/l10n/app_localizations*.dart"
+    - build/**
+    - web/**

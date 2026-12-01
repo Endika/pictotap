@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pictotap/data/pictogram_data.dart';
 import 'package:pictotap/l10n/app_localizations.dart';
 import 'package:pictotap/utils/pictogram_utils.dart';
