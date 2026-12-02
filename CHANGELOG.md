@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/Endika/pictotap/compare/pictotap-v1.1.1...pictotap-v1.1.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* use material_ui localizations so the keyboard renders outside English ([0e1c2db](https://github.com/Endika/pictotap/commit/0e1c2dbcf26b0914e6b1668731e27229e60be99a))
+
 ## [1.1.1](https://github.com/Endika/pictotap/compare/pictotap-v1.1.0...pictotap-v1.1.1) (2026-03-22)
 
 
