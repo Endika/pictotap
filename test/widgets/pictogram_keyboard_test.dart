@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pictotap/data/pictogram_data.dart';
+import 'package:pictotap/l10n/app_localizations.dart';
 import 'package:pictotap/widgets/pictogram_keyboard.dart';
 
 import '../helpers/pump_app.dart';
@@ -37,6 +38,20 @@ void main() {
         expect(find.text(cat.label), findsOneWidget);
       }
     });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets(
+        'renders the pictogram grid in $locale',
+        (tester) async {
+          await tester.pumpApp(buildKeyboard(), locale: locale);
+
+          expect(tester.takeException(), isNull);
+          expect(find.byType(GridView), findsOneWidget);
+        },
+        // material_ui has no val strings; browsers report Valencian as ca.
+        skip: locale.languageCode == 'val',
+      );
+    }
 
     testWidgets('callbacks fire on space and backspace taps', (tester) async {
       await tester.pumpApp(buildKeyboard());
