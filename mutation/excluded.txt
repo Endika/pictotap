@@ -1,0 +1,12 @@
+# Files the mutation job skips, one per line with the reason after it.
+lib/data/pictogram_recommendations.dart  static tables, validated by test/data/pictogram_recommendations_test.dart
+lib/main.dart                            app wiring
+lib/screens/pictotap_screen.dart         painting; its logic lives in models/board_editor.dart
+lib/services/board_share_service.dart    screenshot and share plumbing; the crop lives in services/square_crop.dart
+lib/services/image_saver.dart            conditional export
+lib/services/image_saver_native.dart     platform share sheet
+lib/services/image_saver_web.dart        browser share and download
+lib/theme/key_style.dart                 style constants
+lib/widgets/board_empty_hint.dart        painting
+lib/widgets/pictogram_icon.dart          painting
+lib/widgets/pictogram_keyboard.dart      painting; keys come from widgets/key_tile.dart

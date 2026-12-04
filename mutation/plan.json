@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "file": "lib/data/pictogram_data.dart",
+      "tests": [
+        "test/data/pictogram_data_test.dart",
+        "test/models/board_test.dart",
+        "test/models/pictogram_test.dart",
+        "test/services/recommendation_service_test.dart"
+      ]
+    },
+    {"file": "lib/models/board.dart", "tests": ["test/models/board_test.dart"]},
+    {"file": "lib/models/board_editor.dart", "tests": ["test/models/board_editor_test.dart"]},
+    {"file": "lib/models/pictogram.dart", "tests": ["test/models/pictogram_test.dart"]},
+    {"file": "lib/services/image_saver_stub.dart", "tests": ["test/image_saver_stub_test.dart"]},
+    {"file": "lib/services/recommendation_service.dart", "tests": ["test/services/recommendation_service_test.dart"]},
+    {"file": "lib/services/square_crop.dart", "tests": ["test/services/square_crop_test.dart"]},
+    {"file": "lib/utils/locale_resolution.dart", "tests": ["test/utils/locale_resolution_test.dart"]},
+    {"file": "lib/utils/pictogram_utils.dart", "tests": ["test/utils/pictogram_utils_test.dart"]},
+    {"file": "lib/widgets/key_tile.dart", "tests": ["test/widgets/key_tile_test.dart"]}
+  ]
+}
