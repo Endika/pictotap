@@ -40,3 +40,29 @@ jobs:
           echo "Coverage: ${COVERAGE}% (excluding generated l10n)"
           THRESHOLD=75
           awk "BEGIN{exit ($COVERAGE < $THRESHOLD) ? 1 : 0}" || { echo "::error::Coverage ${COVERAGE}% is below the ${THRESHOLD}% threshold"; exit 1; }
+
+  mutation:
+    # deploy.yml and release.yml call this workflow on every push to main; the
+    # PR that brought the change already passed this job.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check every lib file is planned or excluded
+        run: mutation/check-plan.sh
+
+      - name: Install dart_mutant
+        run: dart pub global activate dart_mutant 0.2.2
+
+      - name: Mutation testing
+        run: dart pub global run dart_mutant run --plan mutation/plan.json --force --jobs 4
