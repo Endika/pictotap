@@ -30,4 +30,10 @@ void main() {
     expect(keyboardCategories[0].icons, descriptiveIcons);
     expect(keyboardCategories[5].icons, verbsIcons);
   });
+
+  test('every keyboard category has its own visible label', () {
+    final labels = keyboardCategories.map((c) => c.label).toList();
+    expect(labels, everyElement(isNotEmpty));
+    expect(labels.toSet(), hasLength(labels.length));
+  });
 }

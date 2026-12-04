@@ -24,10 +24,40 @@ void main() {
       expect(p.isAsset, false);
     });
 
-    test('isAsset is true for known categories', () {
-      expect(Pictogram.fromId('descriptive:feliz').isAsset, true);
-      expect(Pictogram.fromId('people:mama').isAsset, true);
-      expect(Pictogram.fromId('verbs:comer').isAsset, true);
+    test('fromId splits on the first separator only', () {
+      final p = Pictogram.fromId('a:b:c');
+      expect(p.category, 'a');
+      expect(p.name, 'b:c');
+    });
+
+    test('fromId keeps a leading separator in the name', () {
+      final p = Pictogram.fromId(':x');
+      expect(p.category, '');
+      expect(p.name, ':x');
+    });
+
+    test('id round-trips through fromId', () {
+      for (final id in ['verbs:comer', 'emoji_smile', ':x', spaceIcon]) {
+        expect(Pictogram.fromId(id).id, id);
+      }
+    });
+
+    test('space has the space id and no category', () {
+      expect(Pictogram.space.id, spaceIcon);
+      expect(Pictogram.space.category, '');
+      expect(Pictogram.space.isSpace, true);
+    });
+
+    test('an empty id is not a space', () {
+      expect(Pictogram.fromId('').isSpace, false);
+    });
+
+    test('every keyboard pictogram is an asset', () {
+      for (final category in keyboardCategories) {
+        for (final icon in category.icons) {
+          expect(Pictogram.fromId(icon).isAsset, true, reason: icon);
+        }
+      }
     });
 
     test('isAsset is false for unknown categories', () {
@@ -59,8 +89,13 @@ void main() {
       expect(a.hashCode, b.hashCode);
     });
 
-    test('space singleton identity', () {
+    test('space parses to a pictogram equal to the space constant', () {
       expect(Pictogram.fromId(spaceIcon), equals(Pictogram.space));
+    });
+
+    test('toString shows the id', () {
+      expect(
+          Pictogram.fromId('verbs:comer').toString(), 'Pictogram(verbs:comer)');
     });
   });
 }

@@ -18,7 +18,6 @@ class Pictogram {
   static const Pictogram space = Pictogram._(category: '', name: spaceIcon);
 
   factory Pictogram.fromId(String id) {
-    if (id == spaceIcon) return space;
     final sep = id.indexOf(':');
     if (sep <= 0) {
       return Pictogram._(category: '', name: id);
@@ -29,9 +28,9 @@ class Pictogram {
     );
   }
 
-  String get id => isSpace ? spaceIcon : '$category:$name';
+  String get id => category.isEmpty ? name : '$category:$name';
 
-  bool get isSpace => identical(this, space) || name == spaceIcon;
+  bool get isSpace => id == spaceIcon;
 
   bool get isAsset =>
       category.isNotEmpty && _knownCategories.contains(category);

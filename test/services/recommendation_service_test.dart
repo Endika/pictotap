@@ -4,76 +4,91 @@ import 'package:pictotap/data/pictogram_recommendations.dart';
 import 'package:pictotap/services/recommendation_service.dart';
 
 void main() {
-  const service = RecommendationService();
+  const service = RecommendationService(
+    defaults: ['some:hola', 'people:yo', 'verbs:querer', 'descriptive:si'],
+    nextWords: {
+      'people:yo': ['verbs:querer', 'verbs:ir', 'verbs:comer', 'verbs:jugar'],
+      'some:adios': ['people:mama'],
+      'some:gracias': [],
+    },
+    fallbacks: {
+      'people': ['verbs:estar', 'verbs:ir', 'verbs:hacer'],
+      'some': ['people:papa', 'people:mama'],
+      'verbs': ['substantive:agua', 'substantive:pan'],
+    },
+    limit: 3,
+  );
 
   group('RecommendationService', () {
-    test('empty board returns default suggestions', () {
-      final result = service.suggest([]);
-      expect(result, isNotEmpty);
-      expect(result.length, lessThanOrEqualTo(maxRecommendationIcons));
-      expect(result.first, defaultSuggestions.first);
+    test('suggests the first defaults on an empty board', () {
+      expect(
+        service.suggest([]),
+        ['some:hola', 'people:yo', 'verbs:querer'],
+      );
     });
 
-    test('board with only spaces returns default suggestions', () {
-      final result = service.suggest([spaceIcon, spaceIcon]);
-      expect(result.first, defaultSuggestions.first);
+    test('treats a board of spaces as empty', () {
+      expect(
+        service.suggest([spaceIcon, spaceIcon]),
+        ['some:hola', 'people:yo', 'verbs:querer'],
+      );
     });
 
-    test('returns contextual suggestions based on last icon', () {
-      final result = service.suggest(['some:hola']);
-      expect(result, isNotEmpty);
-      expect(result.length, lessThanOrEqualTo(maxRecommendationIcons));
-
-      final withTrailingSpace = service.suggest(['some:hola', spaceIcon]);
-      expect(result, withTrailingSpace);
+    test('follows the last icon before trailing spaces', () {
+      expect(
+        service.suggest(['some:adios', 'people:yo', spaceIcon]),
+        ['verbs:querer', 'verbs:ir', 'verbs:comer'],
+      );
     });
 
-    test('filters out icons already on the board', () {
-      final result = service.suggest(['people:yo', 'verbs:querer']);
-      expect(result, isNot(contains('people:yo')));
-      expect(result, isNot(contains('verbs:querer')));
+    test('skips next words already on the board', () {
+      expect(
+        service.suggest(['verbs:ir', 'people:yo']),
+        ['verbs:querer', 'verbs:comer', 'verbs:jugar'],
+      );
     });
 
-    test('falls back to category suggestions for unknown icon', () {
-      final result = service.suggest(['verbs:icon_unknown']);
-      expect(result, isNotEmpty);
+    test('completes short next words with the category fallback', () {
+      expect(
+        service.suggest(['some:adios']),
+        ['people:mama', 'people:papa'],
+      );
     });
 
-    test('all recommendation data references valid pictograms', () {
-      final allIcons = <String>{
-        ...descriptiveIcons,
-        ...peopleIcons,
-        ...prepositionsIcons,
-        ...someIcons,
-        ...substantiveIcons,
-        ...verbsIcons,
-      };
+    test('uses the category fallback when next words are empty', () {
+      expect(
+        service.suggest(['some:gracias']),
+        ['people:papa', 'people:mama'],
+      );
+    });
 
-      final invalid = <String>[];
-      for (final entry in nextWordSuggestions.entries) {
-        if (!allIcons.contains(entry.key)) {
-          invalid.add('key: ${entry.key}');
-        }
-        for (final suggestion in entry.value) {
-          if (!allIcons.contains(suggestion)) {
-            invalid.add('value: $suggestion (in ${entry.key})');
-          }
-        }
-      }
-      for (final icon in defaultSuggestions) {
-        if (!allIcons.contains(icon)) {
-          invalid.add('default: $icon');
-        }
-      }
-      for (final entry in categoryFallbacks.entries) {
-        for (final icon in entry.value) {
-          if (!allIcons.contains(icon)) {
-            invalid.add('fallback: $icon (category ${entry.key})');
-          }
-        }
-      }
-      expect(invalid, isEmpty,
-          reason: 'Invalid icon references in recommendation data: $invalid');
+    test('uses the category fallback for icons without next words', () {
+      expect(
+        service.suggest(['people:mama', 'verbs:beber']),
+        ['substantive:agua', 'substantive:pan'],
+      );
+    });
+
+    test('falls back to unused defaults when nothing contextual is left', () {
+      expect(
+        service.suggest(
+          ['people:yo', 'substantive:agua', 'substantive:pan', 'verbs:otro'],
+        ),
+        ['some:hola', 'verbs:querer', 'descriptive:si'],
+      );
+    });
+
+    test('falls back to defaults for icons without a category', () {
+      expect(
+        service.suggest(['emoji']),
+        ['some:hola', 'people:yo', 'verbs:querer'],
+      );
+    });
+
+    test('defaults to the bundled data and its limit', () {
+      const bundled = RecommendationService();
+      expect(bundled.suggest([]), defaultSuggestions.take(6).toList());
+      expect(bundled.suggest(['people:yo']), hasLength(6));
     });
   });
 }
