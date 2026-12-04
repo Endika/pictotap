@@ -17,14 +17,13 @@ class Board extends ChangeNotifier {
 
   String get shareText => _icons.map((p) => p.displayName).join(' ');
 
-  bool add(Pictogram pictogram) {
-    if (isFull) return true;
+  void add(Pictogram pictogram) {
+    if (isFull) return;
     _icons.add(pictogram);
     notifyListeners();
-    return _icons.length >= maxIcons;
   }
 
-  bool addSpace() => add(Pictogram.space);
+  void addSpace() => add(Pictogram.space);
 
   Pictogram? removeLast() {
     if (_icons.isEmpty) return null;

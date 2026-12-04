@@ -75,5 +75,22 @@ void main() {
 
       expect(find.text('Limit reached'), findsOneWidget);
     });
+
+    testWidgets('announces the share button and board pictograms',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(buildApp());
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Share board'), findsOneWidget);
+
+      await tester.tap(find.byType(GestureDetector).first);
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('feliz').first);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.bySemanticsLabel('feliz'), findsNWidgets(2));
+      semantics.dispose();
+    });
   });
 }

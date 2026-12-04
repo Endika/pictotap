@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pictotap/l10n/app_localizations.dart';
 import 'package:pictotap/models/board.dart';
+import 'package:pictotap/models/board_editor.dart';
 import 'package:pictotap/models/pictogram.dart';
 import 'package:pictotap/services/board_share_service.dart';
 import 'package:pictotap/services/recommendation_service.dart';
@@ -19,12 +20,10 @@ class PictoTapScreen extends StatefulWidget {
 
 class _PictoTapScreenState extends State<PictoTapScreen> {
   final Board _board = Board();
+  late final BoardEditor _editor = BoardEditor(_board);
   final BoardShareService _shareService = const BoardShareService();
   final RecommendationService _recommendations = const RecommendationService();
 
-  bool _isKeyboardVisible = false;
-  int? _lastAddedIndex;
-  int? _lastRemovedIndex;
   bool _showLimitReachedBanner = false;
   Timer? _limitReachedTimer;
   final GlobalKey _boardBoundaryKey = GlobalKey();
@@ -44,46 +43,28 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
   void _onBoardChanged() => setState(() {});
 
   void _addIcon(String iconId) {
-    if (_board.isFull) {
-      _showLimitReachedMessage();
-      return;
-    }
-    final newIndex = _board.length;
-    final reachedLimit = _board.add(Pictogram.fromId(iconId));
-    setState(() => _lastAddedIndex = newIndex);
-
-    if (reachedLimit) _showLimitReachedMessage();
+    final index = _editor.add(iconId);
+    if (_editor.shouldWarnLimit) _showLimitReachedMessage();
+    if (index == null) return;
 
     Future.delayed(_animationDuration).then((_) {
       if (!mounted) return;
-      setState(() {
-        if (_lastAddedIndex == newIndex) _lastAddedIndex = null;
-      });
+      setState(() => _editor.settleAdd(index));
     });
   }
 
   void _removeLast() {
-    if (_board.isEmpty || _lastRemovedIndex != null) return;
-
-    final removedIndex = _board.length - 1;
-    setState(() {
-      _lastAddedIndex = null;
-      _lastRemovedIndex = removedIndex;
-    });
+    late final int? index;
+    setState(() => index = _editor.startRemove());
+    if (index == null) return;
 
     Future.delayed(_animationDuration).then((_) {
       if (!mounted) return;
-      if (_lastRemovedIndex == removedIndex) {
-        _board.removeLast();
-      }
-      setState(() {
-        if (_lastRemovedIndex == removedIndex) _lastRemovedIndex = null;
-      });
+      setState(() => _editor.finishRemove(index!));
     });
   }
 
   void _showLimitReachedMessage() {
-    if (!_isKeyboardVisible) return;
     _limitReachedTimer?.cancel();
     setState(() => _showLimitReachedBanner = true);
     _limitReachedTimer = Timer(const Duration(milliseconds: 1600), () {
@@ -102,8 +83,7 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
 
   void _addSpace() => _addIcon(Pictogram.space.id);
 
-  void _toggleKeyboard() =>
-      setState(() => _isKeyboardVisible = !_isKeyboardVisible);
+  void _toggleKeyboard() => setState(_editor.toggleKeyboard);
 
   Future<void> _share() async {
     if (_board.isEmpty) return;
@@ -146,7 +126,7 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
   Widget _buildAnimatedIcon(int index, Pictogram pictogram) {
     final iconWidget = _buildBoardIcon(pictogram);
 
-    if (_lastAddedIndex == index) {
+    if (_editor.addingIndex == index) {
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
         duration: _animationDuration,
@@ -164,7 +144,7 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
       );
     }
 
-    if (_lastRemovedIndex == index) {
+    if (_editor.removingIndex == index) {
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 1, end: 0),
         duration: _animationDuration,
@@ -247,7 +227,7 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
                       child: icons.isEmpty
                           ? Center(
                               child: BoardEmptyHint(
-                                isKeyboardVisible: _isKeyboardVisible,
+                                isKeyboardVisible: _editor.isKeyboardVisible,
                               ),
                             )
                           : Align(
@@ -267,7 +247,7 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
               ),
             ),
           ),
-          if (_isKeyboardVisible)
+          if (_editor.isKeyboardVisible)
             PictogramKeyboard(
               onIconSelected: _addIcon,
               onSpace: _addSpace,
@@ -277,7 +257,7 @@ class _PictoTapScreenState extends State<PictoTapScreen> {
             ),
         ],
       ),
-      floatingActionButton: _isKeyboardVisible
+      floatingActionButton: _editor.isKeyboardVisible
           ? null
           : Semantics(
               label: l10n.shareBoard,
