@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pictotap/data/pictogram_data.dart';
 import 'package:pictotap/l10n/app_localizations.dart';
 import 'package:pictotap/utils/pictogram_utils.dart';
+import 'package:pictotap/theme/key_style.dart';
+import 'package:pictotap/widgets/key_tile.dart';
 import 'package:pictotap/widgets/pictogram_icon.dart';
 
 class PictogramKeyboard extends StatelessWidget {
@@ -108,28 +110,18 @@ class _KeyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = displayNameForIcon(icon);
-    return Semantics(
+    return KeyTile(
       label: name,
-      button: true,
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        elevation: 1,
-        shadowColor: Colors.black26,
-        child: InkWell(
-          onTap: () => onTap(icon),
-          borderRadius: BorderRadius.circular(6),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: PictogramIcon(icon: icon),
-              ),
-            ),
+      onTap: () => onTap(icon),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: keyRadius,
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: PictogramIcon(icon: icon),
           ),
         ),
       ),
@@ -165,25 +157,15 @@ class _RecommendationBar extends StatelessWidget {
         itemBuilder: (context, index) {
           final icon = recommendations[index];
           final name = displayNameForIcon(icon);
-          return Semantics(
+          return KeyTile(
             label: name,
-            button: true,
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              elevation: 1,
-              shadowColor: Colors.black26,
-              child: InkWell(
-                onTap: () => onIconSelected(icon),
-                borderRadius: BorderRadius.circular(6),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  padding: const EdgeInsets.all(4),
-                  child: Center(
-                    child: PictogramIcon(icon: icon, size: 28),
-                  ),
-                ),
+            onTap: () => onIconSelected(icon),
+            child: Container(
+              width: 40,
+              height: 40,
+              padding: const EdgeInsets.all(4),
+              child: Center(
+                child: PictogramIcon(icon: icon, size: 28),
               ),
             ),
           );
@@ -218,52 +200,33 @@ class _BottomBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
+            child: KeyTile(
               label: l10n.space,
-              button: true,
-              child: Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(6),
-                elevation: 1,
-                shadowColor: Colors.black26,
-                child: InkWell(
-                  onTap: onSpace,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    height: 36,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                  ),
+              onTap: onSpace,
+              child: Container(
+                height: 36,
+                decoration: BoxDecoration(
+                  borderRadius: keyRadius,
+                  border: Border.all(color: Colors.grey.shade300),
                 ),
               ),
             ),
           ),
           const SizedBox(width: 6),
-          Semantics(
+          KeyTile(
             label: l10n.backspace,
-            button: true,
-            child: Material(
-              color: const Color(0xFFADB0B8),
-              borderRadius: BorderRadius.circular(6),
-              elevation: 1,
-              shadowColor: Colors.black26,
-              child: InkWell(
-                onTap: onBackspace,
-                borderRadius: BorderRadius.circular(6),
-                child: Container(
-                  width: 72,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.grey.shade400),
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.backspace_outlined,
-                        size: 22, color: Colors.black87),
-                  ),
-                ),
+            onTap: onBackspace,
+            color: const Color(0xFFADB0B8),
+            child: Container(
+              width: 72,
+              height: 36,
+              decoration: BoxDecoration(
+                borderRadius: keyRadius,
+                border: Border.all(color: Colors.grey.shade400),
+              ),
+              child: const Center(
+                child: Icon(Icons.backspace_outlined,
+                    size: 22, color: Colors.black87),
               ),
             ),
           ),

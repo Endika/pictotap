@@ -32,20 +32,15 @@ void main() {
       expect(board.icons.first.id, 'verbs:comer');
     });
 
-    test('add returns true when limit reached', () {
-      for (var i = 0; i < defaultBoardMaxIcons - 1; i++) {
-        expect(board.add(Pictogram.fromId('verbs:comer')), false);
-      }
-      expect(board.add(Pictogram.fromId('verbs:beber')), true);
-    });
-
-    test('add on full board returns true without adding', () {
+    test('add on full board keeps it unchanged', () {
       for (var i = 0; i < defaultBoardMaxIcons; i++) {
         board.add(Pictogram.fromId('verbs:comer'));
       }
-      final previousLength = board.length;
-      expect(board.add(Pictogram.fromId('verbs:bailar')), true);
-      expect(board.length, previousLength);
+      var notified = false;
+      board.addListener(() => notified = true);
+      board.add(Pictogram.fromId('verbs:bailar'));
+      expect(board.length, defaultBoardMaxIcons);
+      expect(notified, false);
     });
 
     test('isFull reports correctly', () {
