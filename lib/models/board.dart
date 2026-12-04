@@ -32,10 +32,4 @@ class Board extends ChangeNotifier {
     notifyListeners();
     return removed;
   }
-
-  void clear() {
-    if (_icons.isEmpty) return;
-    _icons.clear();
-    notifyListeners();
-  }
 }

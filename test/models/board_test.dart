@@ -17,6 +17,15 @@ void main() {
       expect(board.icons, isEmpty);
     });
 
+    test('holds four pictograms by default', () {
+      for (var i = 0; i < 3; i++) {
+        board.add(Pictogram.fromId('verbs:comer'));
+      }
+      expect(board.isFull, false);
+      board.add(Pictogram.fromId('verbs:comer'));
+      expect(board.isFull, true);
+    });
+
     test('add puts pictogram on board', () {
       board.add(Pictogram.fromId('verbs:comer'));
       expect(board.length, 1);
@@ -62,13 +71,6 @@ void main() {
 
     test('removeLast on empty board returns null', () {
       expect(board.removeLast(), isNull);
-    });
-
-    test('clear empties the board', () {
-      board.add(Pictogram.fromId('people:mama'));
-      board.add(Pictogram.fromId('verbs:comer'));
-      board.clear();
-      expect(board.isEmpty, true);
     });
 
     test('shareText joins display names', () {

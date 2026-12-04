@@ -7,7 +7,10 @@ void main() {
   test('saveAndShareImage throws UnsupportedError', () {
     expect(
       () => saveAndShareImage(Uint8List(0), 'test.png', 'text'),
-      throwsA(isA<UnsupportedError>()),
+      throwsA(
+        isA<UnsupportedError>()
+            .having((e) => e.message, 'message', 'Platform not supported'),
+      ),
     );
   });
 }
