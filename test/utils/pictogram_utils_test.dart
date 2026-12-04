@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pictotap/data/pictogram_data.dart';
+import 'package:pictotap/models/pictogram.dart';
 import 'package:pictotap/utils/pictogram_utils.dart';
 
 void main() {

@@ -1,15 +1,6 @@
 {
   "version": 1,
   "targets": [
-    {
-      "file": "lib/data/pictogram_data.dart",
-      "tests": [
-        "test/data/pictogram_data_test.dart",
-        "test/models/board_test.dart",
-        "test/models/pictogram_test.dart",
-        "test/services/recommendation_service_test.dart"
-      ]
-    },
     {"file": "lib/models/board.dart", "tests": ["test/models/board_test.dart"]},
     {"file": "lib/models/board_editor.dart", "tests": ["test/models/board_editor_test.dart"]},
     {"file": "lib/models/pictogram.dart", "tests": ["test/models/pictogram_test.dart"]},
