@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:pictotap/data/pictogram_data.dart';
 import 'package:pictotap/models/pictogram.dart';
+
+const int defaultBoardMaxIcons = 4;
 
 class Board extends ChangeNotifier {
   final List<Pictogram> _icons = [];

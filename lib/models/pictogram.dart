@@ -1,4 +1,4 @@
-import 'package:pictotap/data/pictogram_data.dart';
+const String spaceIcon = '__space__';
 
 const List<String> _knownCategories = [
   'descriptive',

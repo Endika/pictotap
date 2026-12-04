@@ -1,4 +1,5 @@
 # Files the mutation job skips, one per line with the reason after it.
+lib/data/pictogram_data.dart             static tables, validated by test/data/pictogram_data_test.dart
 lib/data/pictogram_recommendations.dart  static tables, validated by test/data/pictogram_recommendations_test.dart
 lib/main.dart                            app wiring
 lib/screens/pictotap_screen.dart         painting; its logic lives in models/board_editor.dart

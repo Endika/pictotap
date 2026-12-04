@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pictotap/data/pictogram_data.dart';
 import 'package:pictotap/l10n/app_localizations.dart';
 import 'package:pictotap/main.dart';
+import 'package:pictotap/models/board.dart';
 import 'package:pictotap/screens/pictotap_screen.dart';
 import 'package:pictotap/widgets/board_empty_hint.dart';
 import 'package:pictotap/widgets/pictogram_keyboard.dart';
